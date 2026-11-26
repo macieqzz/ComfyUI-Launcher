@@ -1,0 +1,8 @@
+bin/
+obj/
+publish/
+.dotnet/
+tools/*.tgz
+tools/xterm/
+screenshot.png
+*.user

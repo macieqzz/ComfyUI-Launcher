@@ -1,0 +1,25 @@
+<Page
+    x:Class="ComfyLauncher.Pages.TerminalPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" Padding="16,10">
+            <Button x:Name="StartButton" Content="Start" Style="{StaticResource AccentButtonStyle}"
+                    Click="Start_Click" />
+            <Button x:Name="StopButton" Content="Stop" Click="Stop_Click" />
+            <Button x:Name="RestartButton" Content="Restart" Click="Restart_Click" />
+            <Button Content="Fix errors with omp" Click="FixErrors_Click" />
+            <Button Content="Clear" Click="Clear_Click" />
+            <TextBlock x:Name="StateText" VerticalAlignment="Center" Margin="8,0,0,0"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </StackPanel>
+
+        <WebView2 x:Name="Terminal" Grid.Row="1" />
+    </Grid>
+</Page>

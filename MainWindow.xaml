@@ -1,0 +1,131 @@
+<Window
+    x:Class="ComfyLauncher.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tb="using:H.NotifyIcon"
+    xmlns:controls="using:ComfyLauncher.Controls"
+    Title="ComfyUI Launcher">
+
+    <Grid x:Name="RootGrid">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="Number1" Modifiers="Control" Invoked="ShowDashboard_Invoked" />
+            <KeyboardAccelerator Key="Number2" Modifiers="Control" Invoked="ShowTerminal_Invoked" />
+            <KeyboardAccelerator Key="Number3" Modifiers="Control" Invoked="ShowQueue_Invoked" />
+            <KeyboardAccelerator Key="Number4" Modifiers="Control" Invoked="ShowSettings_Invoked" />
+            <KeyboardAccelerator Key="Number5" Modifiers="Control" Invoked="ShowServices_Invoked" />
+            <KeyboardAccelerator Key="Number6" Modifiers="Control" Invoked="ShowChat_Invoked" />
+            <KeyboardAccelerator Key="Number7" Modifiers="Control" Invoked="ShowModels_Invoked" />
+            <KeyboardAccelerator Key="Number8" Modifiers="Control" Invoked="ShowPrompts_Invoked" />
+            <KeyboardAccelerator Key="Number9" Modifiers="Control" Invoked="ShowWorkflows_Invoked" />
+            <KeyboardAccelerator Key="O" Modifiers="Control" Invoked="OpenBrowser_Invoked" />
+            <KeyboardAccelerator Key="R" Modifiers="Control" Invoked="Restart_Invoked" />
+        </Grid.KeyboardAccelerators>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid x:Name="TitleBar" Grid.Row="0" Padding="14,0,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Image Source="Assets/icon.png" Width="20" Height="20" />
+                <TextBlock Text="ComfyUI Launcher" FontSize="12" FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="ChatColumn" Width="380" />
+            </Grid.ColumnDefinitions>
+
+            <NavigationView
+                x:Name="Nav"
+                Grid.Column="0"
+                IsBackButtonVisible="Collapsed"
+            IsSettingsVisible="False"
+            PaneDisplayMode="Left"
+            OpenPaneLength="220"
+            SelectionChanged="Nav_SelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="DashboardItem" Content="Dashboard" Tag="dashboard">
+                    <NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="Home" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="TerminalItem" Content="Terminal" Tag="terminal">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE756;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="QueueItem" Content="Queue" Tag="queue">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8FD;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="ModelsItem" Content="Models" Tag="models">
+                    <NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="Folder" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="PromptsItem" Content="Prompts" Tag="prompts">
+                    <NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="Bullets" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="WorkflowsItem" Content="Workflows" Tag="workflows">
+                    <NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="Library" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="ServicesItem" Content="Services" Tag="services">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE71D;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem x:Name="SettingsItem" Content="Settings" Tag="settings">
+                    <NavigationViewItem.Icon>
+                        <SymbolIcon Symbol="Setting" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+            <Frame x:Name="ContentFrame" />
+        </NavigationView>
+
+            <Border x:Name="ChatHost" Grid.Column="1"
+                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1,0,0,0">
+                <controls:ComfysChatPanel />
+            </Border>
+        </Grid>
+
+        <tb:TaskbarIcon
+            x:Name="TrayIcon"
+            Width="0"
+            Height="0"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            IconSource="/Assets/icon.ico"
+            ContextMenuMode="SecondWindow"
+            ToolTipText="ComfyUI Launcher">
+            <tb:TaskbarIcon.ContextFlyout>
+                <MenuFlyout>
+                    <MenuFlyoutItem Text="Show launcher" Click="TrayShow_Click" />
+                    <MenuFlyoutItem Text="Open ComfyUI" Click="TrayOpen_Click" />
+                    <MenuFlyoutItem Text="Open output folder" Click="TrayOutput_Click" />
+                    <MenuFlyoutItem Text="Open logs" Click="TrayLogs_Click" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem x:Name="TrayToggleItem" Text="Start server" Click="TrayToggle_Click" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem Text="Start AI services" Click="TrayStartServices_Click" />
+                    <MenuFlyoutItem Text="Stop AI services" Click="TrayStopServices_Click" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem Text="Exit" Click="TrayExit_Click" />
+                </MenuFlyout>
+            </tb:TaskbarIcon.ContextFlyout>
+        </tb:TaskbarIcon>
+    </Grid>
+</Window>

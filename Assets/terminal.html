@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComfyUI Terminal</title>
+  <link rel="stylesheet" href="xterm/xterm.css" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b0f14;
+    }
+    #terminal {
+      width: 100%;
+      height: 100%;
+      padding: 8px 10px;
+      box-sizing: border-box;
+    }
+    .xterm .xterm-viewport {
+      background-color: transparent !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="terminal"></div>
+  <script src="xterm/xterm.js"></script>
+  <script src="xterm/addon-fit.js"></script>
+  <script>
+    const term = new Terminal({
+      cursorBlink: false,
+      disableStdin: true,
+      fontSize: 13,
+      fontFamily: "Cascadia Mono, Consolas, monospace",
+      scrollback: 8000,
+      convertEol: false,
+      theme: {
+        background: "#0b0f14",
+        foreground: "#d6dde6",
+        cursor: "#7ee787",
+        selectionBackground: "#264f78",
+        black: "#0b0f14",
+        red: "#ff7b72",
+        green: "#7ee787",
+        yellow: "#d29922",
+        blue: "#79c0ff",
+        magenta: "#d2a8ff",
+        cyan: "#56d4dd",
+        white: "#d6dde6",
+        brightBlack: "#6e7681",
+        brightRed: "#ffa198",
+        brightGreen: "#aff5b4",
+        brightYellow: "#e3b341",
+        brightBlue: "#a5d6ff",
+        brightMagenta: "#e2c5ff",
+        brightCyan: "#9be9f2",
+        brightWhite: "#ffffff"
+      }
+    });
+
+    const fitAddon = new FitAddon.FitAddon();
+    term.loadAddon(fitAddon);
+    term.open(document.getElementById("terminal"));
+
+    function post(message) {
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(message);
+      }
+    }
+
+    function fit() {
+      try {
+        fitAddon.fit();
+      } catch (e) {
+      }
+    }
+
+    let fitTimer = 0;
+    function scheduleFit() {
+      clearTimeout(fitTimer);
+      fitTimer = setTimeout(fit, 60);
+    }
+
+    new ResizeObserver(scheduleFit).observe(document.getElementById("terminal"));
+    window.addEventListener("resize", scheduleFit);
+
+    const navMap = { "1": "dashboard", "2": "terminal", "3": "queue", "4": "settings" };
+    window.addEventListener("keydown", event => {
+      if (!event.ctrlKey || event.altKey || event.shiftKey)
+        return;
+      const tag = navMap[event.key];
+      if (!tag)
+        return;
+      event.preventDefault();
+      event.stopPropagation();
+      post({ type: "navigate", tag });
+    }, true);
+
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener("message", event => {
+        let message = event.data;
+        if (typeof message === "string") {
+          try {
+            message = JSON.parse(message);
+          } catch (e) {
+            return;
+          }
+        }
+        if (message.type === "data" && typeof message.data === "string") {
+          term.write(message.data);
+        } else if (message.type === "clear") {
+          term.clear();
+        }
+      });
+    }
+
+    requestAnimationFrame(() => {
+      fit();
+      post({ type: "ready" });
+      term.focus();
+    });
+  </script>
+</body>
+</html>
